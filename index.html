@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c10" />
+    <meta
+      name="description"
+      content="《境界触发者》影浦队作战室 · 第二阶段围炉区细化（Three.js 可交互轴测场景）"
+    />
+    <title>影浦队作战室 · 空间细化 | Detail 02</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121418'/%3E%3Cpath d='M14 40 32 18l18 22H14Z' fill='none' stroke='%23e2a56d' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M22 46h20' stroke='%23f2efe8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="backdrop" aria-hidden="true"></div>
+    <canvas id="scene" aria-label="影浦队作战室三维空间场景，可拖拽旋转、缩放与平移"></canvas>
+    <div id="labelsLayer" aria-label="分区标签"></div>
+
+    <!-- Brand -->
+    <header class="brand reveal">
+      <div class="brand-kicker">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Kageura Squad Room</span>
+        <span class="brand-slash">/</span>
+        <span class="brand-cn">影浦队作战室</span>
+      </div>
+      <div class="brand-title">
+        <h1>空间细化</h1>
+        <span class="phase-pill">PHASE 02 · DETAIL</span>
+      </div>
+    </header>
+
+    <!-- Zones -->
+    <aside class="panel zones-panel reveal" aria-label="四个生活区域">
+      <div class="panel-head">
+        <span class="ph-left">ZONES</span>
+        <span class="ph-right">四个生活区域</span>
+      </div>
+      <div id="zoneList" class="zone-list"></div>
+    </aside>
+
+    <!-- Spatial data -->
+    <aside class="panel metrics-panel reveal" aria-label="空间读数">
+      <div class="panel-head">
+        <span class="ph-left">SPATIAL DATA</span>
+        <span class="ph-right">空间读数</span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric">
+          <span>室内净尺寸</span>
+          <strong>6.0 × 7.0 <em>m</em></strong>
+        </div>
+        <div class="metric">
+          <span>地面面积</span>
+          <strong>42.0 <em>m²</em></strong>
+        </div>
+        <div class="metric">
+          <span>剖切墙高</span>
+          <strong>1.32 <em>m</em></strong>
+        </div>
+        <div class="metric">
+          <span>主要分区</span>
+          <strong>04 <em>zones</em></strong>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button type="button" id="toggleLabels" class="chip is-active" aria-pressed="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.5 4.5h7M6 2v5M11 8.5h2.5M12.2 6.5v6M3 12h5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+          区域标注
+        </button>
+        <button type="button" id="openReference" class="chip" aria-expanded="false" aria-controls="compareDrawer">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3" />
+            <path d="M2.5 10.5 6 7.2l2.7 2.6L10.6 8l2.9 2.7M10.5 5.4h.01" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          原图对照
+        </button>
+      </div>
+    </aside>
+
+    <!-- Detail card -->
+    <aside id="detailPanel" class="panel detail-panel reveal" aria-live="polite" aria-label="当前说明">
+      <div class="detail-top">
+        <span id="detailEyebrow" class="detail-eyebrow">OVERVIEW · 场景说明</span>
+        <span id="detailCode" class="detail-code">DETAIL · 02</span>
+      </div>
+      <h2 id="detailTitle">四区落位，围炉区先行细化</h2>
+      <p id="detailDesc">
+        四区墙体和主要家具沿用灰模落位。这一阶段先把围炉区做成完整场景：绿色被布被炉、棕红织纹地毯、白色坐垫，以及果篮、茶杯、零食、手机、纸巾盒与叠书，并用程序化纹理和暖光贴近日式室内动画质感。
+      </p>
+      <div id="detailTags" class="detail-tags"></div>
+      <div class="detail-foot">
+        <span id="detailHint">点击左侧分区、场景标签或地面查看</span>
+        <button type="button" id="focusBtn" class="focus-btn" hidden>聚焦该区</button>
+      </div>
+    </aside>
+
+    <!-- View bar -->
+    <nav id="viewbar" class="viewbar reveal" aria-label="视角切换">
+      <button type="button" class="view-btn is-active" data-view="iso" aria-pressed="true" title="接近漫画原图的东南向轴测视角">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 2.2 15 5.6v6.8L9 15.8 3 12.4V5.6L9 2.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+          <path d="M3.2 5.7 9 9.1l5.8-3.4M9 9.1v6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+        </svg>
+        <span>轴测</span><small>AXON</small>
+      </button>
+      <button type="button" class="view-btn" data-view="top" aria-pressed="false" title="正俯视平面，对照四区位置与家具落位">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <rect x="3" y="3" width="12" height="12" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.3" />
+          <path d="M3.2 9h11.6M9 3.2v11.6" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".65" />
+        </svg>
+        <span>俯视</span><small>PLAN</small>
+      </button>
+      <button type="button" class="view-btn" data-view="sw" aria-pressed="false" title="从西南侧反向核对体块进深">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M4 15V5.4l7-2.6v9.6L4 15Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+          <path d="m11 6.2 3.2 1.7v6.3L8 16v-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity=".65" />
+        </svg>
+        <span>西南</span><small>SW</small>
+      </button>
+      <span class="view-sep" aria-hidden="true"></span>
+      <button type="button" id="resetView" class="view-btn view-icon" title="复位到轴测视角">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3.4 7.2A5.8 5.8 0 1 1 4 12.3M3.2 3.6v3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>复位</span>
+      </button>
+    </nav>
+
+    <!-- Hover hint -->
+    <div class="interaction-hint reveal" aria-hidden="true">
+      <svg viewBox="0 0 18 24" aria-hidden="true">
+        <rect x="2" y="1.5" width="14" height="21" rx="7" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="M9 5.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      <span>左键拖拽旋转 · 滚轮缩放 · 右键拖拽平移</span>
+    </div>
+
+    <!-- Reference drawer -->
+    <div id="drawerScrim" class="drawer-scrim" aria-hidden="true"></div>
+    <aside id="compareDrawer" class="compare-drawer" aria-hidden="true" aria-label="漫画原图对照">
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker">REFERENCE / 漫画原图</span>
+          <h2>空间关系对照</h2>
+        </div>
+        <button type="button" id="closeReference" class="icon-btn" aria-label="关闭原图对照">
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="m4.2 4.2 9.6 9.6M13.8 4.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <figure class="ref-figure">
+        <img src="./public/reference/kageura-room.png" alt="《境界触发者》影浦队作战室漫画轴测原图" />
+        <figcaption>
+          <span>KAGEURA SQUAD ROOM · AXONOMETRIC</span>
+          <span>1448 × 1086</span>
+        </figcaption>
+      </figure>
+
+      <div class="ref-notes">
+        <h3>空间核对要点</h3>
+        <ul>
+          <li>
+            <b>视角</b>
+            <span>自东南向西北俯视的剖切轴测；墙顶统一停在约 1.32 m，保留无顶观察面。</span>
+          </li>
+          <li>
+            <b>四区</b>
+            <span>左上厨餐、右上起居、左下围炉、右下办公；围炉区与办公区之间由整排柜体分隔。</span>
+          </li>
+          <li>
+            <b>开口</b>
+            <span>南墙中部偏右为主入口；厨餐区东侧单开门；起居区南侧留约 1 m 通道进入办公区。</span>
+          </li>
+          <li>
+            <b>落位</b>
+            <span>冰箱紧贴厨餐隔墙东侧，L 型沙发围合起居区东南角，被炉与书桌分别居中于两侧区域。</span>
+          </li>
+          <li>
+            <b>细化</b>
+            <span>围炉区先行细化：绿色被布被炉、棕红织纹地毯、白色坐垫，以及果篮、茶杯、零食、手机、纸巾盒与叠书。</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="drawer-foot">阶段 02 聚焦围炉区材质与陈设；其余区域保留灰模体块，留待后续继续扩展。</p>
+    </aside>
+
+    <!-- Loader / fallback -->
+    <div id="loader">
+      <div class="loader-box">
+        <span class="loader-mark" aria-hidden="true"></span>
+        <p>KAGEURA SQUAD ROOM</p>
+        <strong>正在布置围炉区细节</strong>
+        <div class="loader-line"><i></i></div>
+      </div>
+      <div class="fallback-note">
+        <strong>无法启动 WebGL 场景</strong>
+        <span>请使用支持 WebGL 2 的现代浏览器，并确认硬件加速已开启。</span>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

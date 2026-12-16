@@ -1,4 +1,12 @@
 {
+  "name": "kageura-squad-room-blockout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
   "dependencies": {
     "puppeteer": "^23.11.1",
     "three": "^0.169.0"
